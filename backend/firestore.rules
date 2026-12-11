@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    function isAdmin() {
+      return isSignedIn() && userDoc().role == 'admin';
+    }
+    function isApprovedShop() {
+      return isSignedIn() && userDoc().role == 'shop' && userDoc().status == 'approved';
+    }
+    function isApprovedDriver() {
+      return isSignedIn() && userDoc().role == 'driver' && userDoc().status == 'approved';
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow create: if isSignedIn()
+                    && request.auth.uid == userId
+                    && request.resource.data.role in ['shop', 'driver']
+                    && request.resource.data.status == 'pending_approval';
+      allow update: if isAdmin() || (
+        request.auth.uid == userId
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.status == resource.data.status
+      );
+    }
+
+    match /orders/{orderId} {
+      allow read: if true;
+
+      allow create: if isAdmin() || (
+        isApprovedShop() && request.resource.data.shopId == request.auth.uid
+      );
+
+      allow update: if isAdmin() || (
+        isApprovedDriver() && (
+          (resource.data.status == 'pending' && request.resource.data.driverId == request.auth.uid) ||
+          (resource.data.driverId == request.auth.uid)
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

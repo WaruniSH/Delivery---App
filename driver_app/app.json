@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "SwiftDrop Driver",
+    "slug": "swiftdrop-driver-au",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "au.com.swiftdrop.driver",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Camera is used to scan parcel barcodes and capture Proof of Delivery photos.",
+        "NSLocationWhenInUseUsageDescription": "Location is used to share live delivery progress with shops and customers."
+      }
+    },
+    "android": {
+      "package": "au.com.swiftdrop.driver",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow SwiftDrop Driver to scan parcel barcodes and take Proof of Delivery photos."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow SwiftDrop Driver to share live delivery GPS coordinates."
+        }
+      ],
+      "expo-status-bar"
+    ]
+  }
+}
